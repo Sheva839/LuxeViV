@@ -57,17 +57,25 @@ h2{margin:18px 0 12px;font-size:21px;font-weight:900}
 .roulette-track{display:flex;gap:10px;padding:11px;will-change:transform}
 .r-item{width:72px;height:72px;background:linear-gradient(180deg,#1b3525,#0f2116);border-radius:15px;display:flex;align-items:center;justify-content:center;flex-shrink:0;border:1px solid #2f5a3d}
 .r-item svg{width:52px;height:52px}
-.reveal-item{font-size:110px;line-height:1;text-align:center;margin:14px 0 6px;animation:popIn .45s cubic-bezier(.2,1.4,.4,1)}
-.reveal-item svg{width:120px;height:120px}
+
+/* REVEAL по мотивам скриншота */
+#revealModal{background:rgba(4,8,12,.92);backdrop-filter:blur(10px)}
+.reveal-card{background:linear-gradient(180deg,#232746,#171a30);border-radius:28px;padding:22px 18px 18px;width:100%;max-width:380px;border:1px solid #3a3f66;text-align:center;position:relative}
+.reveal-close{position:absolute;right:14px;top:14px;width:36px;height:36px;border-radius:50%;background:#2e3357;border:none;color:#fff;font-size:18px;cursor:pointer}
+.reveal-title{font-weight:900;font-size:24px;line-height:1.15;margin:6px 26px 14px}
+.reveal-item{margin:4px auto 8px;width:170px;height:170px;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 45%,#3b4170 0%,#222645 70%);border-radius:26px;animation:popIn .45s cubic-bezier(.2,1.4,.4,1)}
+.reveal-item svg{width:130px;height:130px}
 @keyframes popIn{0%{transform:scale(.2);opacity:0}100%{transform:scale(1);opacity:1}}
-.reveal-name{text-align:center;font-weight:900;font-size:22px;margin-bottom:4px}
-.reveal-price{text-align:center;font-weight:900;font-size:16px;color:var(--green);margin-bottom:16px}
-.reveal-actions{display:flex;gap:10px;flex-wrap:wrap}
-.reveal-actions button{flex:1;border:none;border-radius:16px;padding:14px;font-weight:900;font-size:14px;cursor:pointer;min-width:120px}
-.reveal-actions .sell{background:linear-gradient(180deg,#ff6b6b,#d32f2f);color:#fff}
-.reveal-actions .upg{background:linear-gradient(180deg,#4fe06a,#2f9e44);color:#04140a}
-.reveal-actions .keep{background:linear-gradient(180deg,#1e3a2a,#12261b);color:#d7ffe2;border:1px solid var(--line);flex:1 0 100%}
-.reveal-note{text-align:center;color:#ffd54f;font-weight:800;font-size:13px;margin:8px 0}
+.reveal-name{font-weight:900;font-size:24px;margin-bottom:6px}
+.reveal-price{font-weight:900;font-size:20px;color:#ffd54f;margin-bottom:12px}
+.reveal-desc{color:#c7cbe6;font-size:14px;line-height:1.4;margin-bottom:10px}
+.reveal-counter{font-weight:900;font-size:15px;color:#ffd54f;margin-bottom:12px}
+.reveal-actions{display:flex;flex-direction:column;gap:10px}
+.reveal-actions .friends{background:linear-gradient(180deg,#7f6bff,#5b47e0);color:#fff;border:none;border-radius:20px;padding:15px;font-weight:900;font-size:15px;cursor:pointer}
+.reveal-actions .ok{background:#1e2238;color:#fff;border:1px solid #3a3f66;border-radius:20px;padding:15px;font-weight:800;font-size:15px;cursor:pointer}
+.reveal-actions .sell{background:linear-gradient(180deg,#ff6b6b,#d32f2f);color:#fff;border:none;border-radius:20px;padding:15px;font-weight:900;font-size:15px;cursor:pointer}
+.reveal-note{font-size:12px;color:#9da3c7;margin-top:10px}
+
 .inv-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .inv-item{background:linear-gradient(180deg,#17301f,#0c1a12);border:1px solid var(--line);border-radius:20px;padding:14px;text-align:center}
 .inv-item svg{width:66px;height:66px;margin-bottom:8px}
@@ -395,16 +403,20 @@ h2{margin:18px 0 12px;font-size:21px;font-weight:900}
 </div>
 
 <div class="mask" id="revealModal">
-  <div class="modal">
-    <h3>Вы получили</h3>
+  <div class="reveal-card">
+    <button class="reveal-close" onclick="keepReveal()">✕</button>
+    <div class="reveal-title" id="revealTitle">Тебе выпал</div>
     <div class="reveal-item" id="revealItem"></div>
     <div class="reveal-name" id="revealName"></div>
     <div class="reveal-price" id="revealPrice"></div>
+    <div class="reveal-desc" id="revealDesc">Позови 5 друзей, и подарок можно забрать в Telegram или продать в баланс.</div>
+    <div class="reveal-counter" id="revealCounter">Засчитано друзей: 0 из 5</div>
     <div class="reveal-actions">
-      <button class="sell" id="revealSellBtn" onclick="sellReveal()">Продать</button>
-      <button class="upg" onclick="upgReveal()">Улучшить</button>
-      <button class="keep" onclick="keepReveal()">Оставить в инвентаре</button>
+      <button class="friends" onclick="inviteFriends()">Позвать друзей</button>
+      <button class="sell" id="revealSellBtn" onclick="sellReveal()">Продать в баланс</button>
+      <button class="ok" onclick="keepReveal()">Понятно</button>
     </div>
+    <div class="reveal-note" id="revealNote">Скинь ссылку 5 друзьям. Подарок твой, как только каждый из них крутанет кейс.</div>
   </div>
 </div>
 
@@ -737,10 +749,7 @@ function tab(t,b){
   if(t=='games')renderLive();
   if(t=='profile')renderLevels();
 }
-
-function openProfile(){
-  tab('profile',null);
-}
+function openProfile(){tab('profile',null)}
 
 function openModal(c){
   if(spinning)return;
@@ -808,13 +817,8 @@ function openCase(){
     spinning=false;
     S.inv.push(item);
     save();r();
-    const isNft=item.startsWith('nft-');
     document.getElementById('cm').classList.remove('on');
-    if(isNft){
-      openNft(item);
-    }else{
-      showReveal(item);
-    }
+    showReveal(item);
     renderCases();
   },3300);
 }
@@ -824,11 +828,27 @@ function showReveal(item){
   revealIdx=S.inv.length-1;
   const meta=ITEMS[item]||{name:item,price:10};
   const nft=isNftItem(item);
+  document.getElementById('revealTitle').textContent='Тебе выпал';
   document.getElementById('revealItem').innerHTML='<svg><use href="#'+item+'"/></svg>';
   document.getElementById('revealName').textContent=meta.name;
   document.getElementById('revealPrice').textContent=meta.price+' ₽';
-  document.getElementById('revealSellBtn').style.display=nft?'none':'';
+  const sellBtn=document.getElementById('revealSellBtn');
+  if(nft){
+    document.getElementById('revealDesc').textContent='Позови 10 друзей, и подарок можно забрать в Telegram.';
+    document.getElementById('revealCounter').textContent='Засчитано друзей: 0 из 10';
+    document.getElementById('revealNote').textContent='Скинь ссылку 10 друзьям. Подарок твой, как только каждый из них крутанет кейс.';
+    sellBtn.style.display='none';
+  }else{
+    document.getElementById('revealDesc').textContent='Можно забрать в Telegram или продать в баланс.';
+    document.getElementById('revealCounter').textContent='Засчитано друзей: 0 из 5';
+    document.getElementById('revealNote').textContent='Скинь ссылку 5 друзьям. Подарок твой, как только каждый из них крутанет кейс.';
+    sellBtn.style.display='';
+  }
   document.getElementById('revealModal').classList.add('on');
+}
+function inviteFriends(){
+  if(navigator.clipboard)navigator.clipboard.writeText('https://t.me/luxeviv_bot');
+  msg('Ссылка скопирована');
 }
 function sellReveal(){
   if(revealIdx===null)return;
@@ -842,21 +862,9 @@ function sellReveal(){
   document.getElementById('revealModal').classList.remove('on');
   msg('Продано: '+meta.name+' +'+meta.price+' ₽');
 }
-function upgReveal(){
-  if(revealIdx===null)return;
-  const it=S.inv[revealIdx];
-  const meta=ITEMS[it]||{name:it,price:10};
-  const idx=revealIdx;
-  revealIdx=null;
-  document.getElementById('revealModal').classList.remove('on');
-  showUpgrade();
-  upg.betItem={item:it,idx,price:meta.price,name:meta.name};
-  updateUpg();
-}
 function keepReveal(){
   revealIdx=null;
   document.getElementById('revealModal').classList.remove('on');
-  msg('Оставлено в инвентаре');
 }
 
 let upg={betItem:null,targetItem:null,spinning:false};
@@ -1225,4 +1233,4 @@ renderLive();
 renderLevels();
 </script>
 </body>
-      </html>
+                                                                                                                                                                                                                                                                                                                                                            </html>
