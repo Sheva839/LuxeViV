@@ -27,7 +27,7 @@ h2{margin:18px 0 12px;font-size:22px;font-weight:900;letter-spacing:.3px;text-sh
 .case:hover::after{transform:translateX(120%)}
 .case .img{height:136px;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 35%,#2a6b3f 0%,#0d2417 75%);position:relative;overflow:hidden}
 .case .img::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 40%,rgba(60,240,106,.35),transparent 60%);mix-blend-mode:screen}
-.case .img img,.case .img svg.art{width:100%;height:100%;object-fit:cover}
+.case .img svg.art{width:100%;height:100%;object-fit:cover}
 .case .info{padding:13px}
 .case .name{font-weight:800;font-size:14px}
 .case .open-btn{display:block;width:100%;margin-top:9px;background:linear-gradient(180deg,#5cff8a,#1f9e46);color:#04140a;border:none;border-radius:15px;padding:10px 13px;font-weight:900;font-size:13px;cursor:pointer;box-shadow:0 6px 18px rgba(60,240,106,.35),inset 0 1px 0 rgba(255,255,255,.45)}
@@ -272,7 +272,6 @@ h2{margin:18px 0 12px;font-size:22px;font-weight:900;letter-spacing:.3px;text-sh
 @keyframes burst{0%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(0);opacity:0}}
 .spark .ring{position:absolute;width:20px;height:20px;border:3px solid #5cff8a;border-radius:50%;animation:ringOut .8s ease-out forwards}
 @keyframes ringOut{0%{transform:scale(.2);opacity:1}100%{transform:scale(14);opacity:0}}
-/* КРИСТАЛЛ */
 .crystal-card{background:linear-gradient(180deg,#0c1f14,#071009);border:1px solid var(--line);border-radius:26px;padding:16px;text-align:center}
 .crystal-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
 .crystal-cell{aspect-ratio:1;border-radius:16px;background:linear-gradient(180deg,#1b3d29,#0f2417);border:1px solid #2f5a3d;display:flex;align-items:center;justify-content:center;font-size:40px;cursor:pointer;transition:transform .15s,background .3s}
@@ -378,7 +377,7 @@ h2{margin:18px 0 12px;font-size:22px;font-weight:900;letter-spacing:.3px;text-sh
     <div class="case" onclick="showUpgrade()"><div class="badge-play"><i></i>1 200 играют</div><div class="img"><svg class="art"><use href="#art-upg"/></svg></div><div class="info"><div class="name">Апгрейд</div></div></div>
     <div class="case" onclick="showBamboo()"><div class="badge-play"><i></i>870 играют</div><div class="img"><svg class="art"><use href="#art-panda"/></svg></div><div class="info"><div class="name">Бамбук</div></div></div>
     <div class="case" onclick="openRoulette()"><div class="badge-play"><i></i>540 играют</div><div class="img"><svg class="art"><use href="#art-roul"/></svg></div><div class="info"><div class="name">Рулетка</div></div></div>
-    <div class="case" onclick="openCrystal()"><div class="badge-play"><i></i>320 играют</div><div class="img"><svg class="art"><use href="#art-crystal"/></svg></div><div class="info"><div class="name">Кристалл</div></div></div>
+    <div class="case" onclick="openCrystal()"><div class="badge-play"><i></i>320 играют</div><div class="img"><svg class="art"><use href="#art-crystal"/></svg></div><div class="info"><div class="name">Роза</div></div></div>
   </div>
   <div class="ad-banner">📢 Реклама: место для баннера</div>
 </div>
@@ -395,7 +394,7 @@ h2{margin:18px 0 12px;font-size:22px;font-weight:900;letter-spacing:.3px;text-sh
 
 <div class="page" id="pg-tasks">
   <h2>Задания</h2>
-  <div class="case"><div class="info"><div class="name">Открыть 3 кейса</div><div style="color:#7d9b85;font-size:13px;margin-top:6px">Награда: 1 ⭐ (шанс 30%)</div></div></div>
+  <div class="case"><div class="info"><div class="name">Открыть 3 кейса</div><div style="color:#7d9b85;font-size:13px;margin-top:6px">Награда: 1 ⭐</div></div></div>
   <h2>Промокод</h2>
   <div class="promo-card">
     <div style="font-weight:900;font-size:16px">🎁 Промокод</div>
@@ -445,9 +444,9 @@ h2{margin:18px 0 12px;font-size:22px;font-weight:900;letter-spacing:.3px;text-sh
 
 <div class="mask" id="bwm"><div class="modal" style="padding:0;background:none;border:none;max-width:400px"><div class="bam-screen"><div class="bam-top"><button class="tbtn" onclick="closeBamboo()"><svg><use href="#i-close"/></svg></button><div class="bal-mini" id="bamBal">0 ⭐</div><button class="tbtn"><svg><use href="#i-shield"/></svg></button></div><div class="bam-viewport" id="bamViewport"><div class="bam-world" id="bamWorld"><div class="bam-bamboo"></div></div></div><div class="bam-controls"><div class="bam-betrow"><input id="bamBet" type="number" value="1" min="1" max="1000" placeholder="Ставка ⭐"><button onclick="halfBam()">½</button><button onclick="x2Bam()">2×</button><button onclick="maxBam()">МАКС</button></div><div class="ad-box" id="adBox"><b>Реклама</b><br>LuxeViV — играй и забирай подарки. Ставка от 1 ⭐.</div><button class="bam-go" id="bamGo" onclick="bambooAction()">Начать игру</button><div class="bam-sub"><button class="take" id="bamTake" onclick="takeBamboo()" disabled>Забрать</button><button class="back" id="bamBack" onclick="backBamboo()" disabled>Назад</button></div><div class="bam-mult" id="bamMult">x1.00</div></div></div></div></div>
 
-<div class="mask" id="roulModal"><div class="roul-card"><h3>Рулетка</h3><div class="roul-wheel-wrap"><div class="roul-wheel" id="roulWheel"></div><div class="roul-pointer"></div></div><div class="roul-choice"><button class="black" id="roulBlack" onclick="setRoulChoice('black')">Чёрное</button><button class="green" id="roulGreen" onclick="setRoulChoice('green')">Зелёное</button></div><input class="roul-bet" id="roulBet" type="number" value="10" min="1" max="1000" placeholder="Ставка ⭐"><button class="roul-spin" id="roulSpin" onclick="spinRoulette()">Крутить</button><div class="roul-info">Шанс 30% · Выигрыш x1.25 · Максимум 1000 ⭐</div><button class="close" onclick="document.getElementById('roulModal').classList.remove('on')">Закрыть</button></div></div>
+<div class="mask" id="roulModal"><div class="roul-card"><h3>Рулетка</h3><div class="roul-wheel-wrap"><div class="roul-wheel" id="roulWheel"></div><div class="roul-pointer"></div></div><div class="roul-choice"><button class="black" id="roulBlack" onclick="setRoulChoice('black')">Чёрное</button><button class="roul-green" id="roulGreen" onclick="setRoulChoice('green')">Зелёное</button></div><input class="roul-bet" id="roulBet" type="number" value="10" min="1" max="1000" placeholder="Ставка ⭐"><button class="roul-spin" id="roulSpin" onclick="spinRoulette()">Крутить</button><div class="roul-info">Шанс 30% · Выигрыш x1.25 · Максимум 1000 ⭐</div><button class="close" onclick="document.getElementById('roulModal').classList.remove('on')">Закрыть</button></div></div>
 
-<div class="mask" id="crystalModal"><div class="crystal-card"><h3>Бамбуковый кристалл</h3><div class="crystal-info">Выбери бамбуковый стебель. В одном из девяти — кристалл.</div><div class="crystal-grid" id="crystalGrid"></div><div class="crystal-info" id="crystalStatus">Ставка и жми «Открыть стебель»</div><input class="crystal-bet" id="crystalBet" type="number" value="10" min="5" max="500" placeholder="Ставка ⭐"><button class="crystal-go" id="crystalGo" onclick="startCrystal()">Открыть стебель</button><button class="crystal-take" id="crystalTake" onclick="takeCrystal()" disabled>Забрать</button><button class="close" onclick="closeCrystal()">Закрыть</button></div></div>
+<div class="mask" id="crystalModal"><div class="crystal-card"><h3>Роза</h3><div class="crystal-info">Выбери бамбуковый стебель. В одном из девяти — роза.</div><div class="crystal-grid" id="crystalGrid"></div><div class="crystal-info" id="crystalStatus">Ставка и жми «Открыть стебель»</div><input class="crystal-bet" id="crystalBet" type="number" value="10" min="5" max="500" placeholder="Ставка ⭐"><button class="crystal-go" id="crystalGo" onclick="startCrystal()">Открыть стебель</button><button class="crystal-take" id="crystalTake" onclick="takeCrystal()" disabled>Забрать</button><button class="close" onclick="closeCrystal()">Закрыть</button></div></div>
 
 <div class="mask" id="depModal"><div class="modal"><h3>Пополнить звёзды</h3><div class="dep-top"><div class="dep-tile" onclick="depStars()"><div class="p5">+5%</div><div class="ic">⭐</div><div class="nm">Stars</div></div><div class="dep-tile" onclick="depGift()"><div class="ic">🎁</div><div class="nm">Подарком</div></div></div><div class="dep-sub">Только звёзды Telegram</div><div class="dep-grid"><div class="dep-item" onclick="depPay('100 ⭐')"><div class="ic" style="background:#ffd54f;color:#2b1a0e;font-weight:900">⭐</div><div><div class="nm">100 звёзд</div><div class="mn">≈ 150 ₽</div></div></div><div class="dep-item" onclick="depPay('500 ⭐')"><div class="ic" style="background:#ffd54f;color:#2b1a0e;font-weight:900">⭐</div><div><div class="nm">500 звёзд</div><div class="mn">≈ 700 ₽</div></div></div></div><button class="close" onclick="document.getElementById('depModal').classList.remove('on')">Закрыть</button></div></div>
 
@@ -964,10 +963,10 @@ function spinRoulette(){
   },4000);
 }
 
-/* КРИСТАЛЛ */
-let crystalState={active:false, bet:0, opened:[], crystalIdx:-1, mult:0};
+/* РОЗА (бывший КРИСТАЛЛ) */
+let crystalState={active:false, bet:0, opened:[], prizeIdx:-1, mult:0};
 function openCrystal(){
-  crystalState={active:false, bet:0, opened:[], crystalIdx:-1, mult:0};
+  crystalState={active:false, bet:0, opened:[], prizeIdx:-1, mult:0};
   document.getElementById('crystalGo').disabled=false;
   document.getElementById('crystalTake').disabled=true;
   document.getElementById('crystalGo').textContent='Открыть стебель';
@@ -983,7 +982,7 @@ function renderCrystalGrid(){
     c.className='crystal-cell';
     if(crystalState.opened.includes(i)){
       c.classList.add('open');
-      if(i===crystalState.crystalIdx){c.classList.add('win');c.textContent='💎';}
+      if(i===crystalState.prizeIdx){c.classList.add('win');c.innerHTML='<svg width="40" height="40"><use href="#g-rose"/></svg>';}
       else{c.textContent='🎋';}
     }else{
       c.textContent='🎋';
@@ -1000,7 +999,7 @@ function startCrystal(){
   if(!bet||bet<5||bet>500){msg('Ставка от 5 до 500 ⭐');return}
   if(S.stars<bet){msg('Недостаточно ⭐');return}
   S.stars-=bet;save();r();addTurnover(bet);
-  crystalState={active:true, bet:bet, opened:[], crystalIdx:Math.floor(Math.random()*9), mult:1};
+  crystalState={active:true, bet:bet, opened:[], prizeIdx:Math.floor(Math.random()*9), mult:1};
   document.getElementById('crystalGo').disabled=true;
   document.getElementById('crystalGo').textContent='Открывай стебель';
   document.getElementById('crystalTake').disabled=false;
@@ -1010,11 +1009,11 @@ function startCrystal(){
 function openCell(i){
   if(!crystalState.active||crystalState.opened.includes(i))return;
   crystalState.opened.push(i);
-  if(i===crystalState.crystalIdx){
+  if(i===crystalState.prizeIdx){
     const win=Math.min(1000,Math.round(crystalState.bet*9));
     S.stars+=win;save();r();
     crystalState.active=false;
-    document.getElementById('crystalStatus').textContent='💎 Кристалл! Выигрыш +'+win+' ⭐';
+    document.getElementById('crystalStatus').textContent='🌹 Роза! Выигрыш +'+win+' ⭐';
     document.getElementById('crystalGo').disabled=false;
     document.getElementById('crystalGo').textContent='Играть снова';
     document.getElementById('crystalTake').disabled=true;
@@ -1026,7 +1025,7 @@ function openCell(i){
       const win=Math.min(1000,Math.round(crystalState.bet*8));
       S.stars+=win;save();r();
       crystalState.active=false;
-      document.getElementById('crystalStatus').textContent='Остался один стебель. Кристалл там! +'+win+' ⭐';
+      document.getElementById('crystalStatus').textContent='Остался один стебель. Роза там! +'+win+' ⭐';
       document.getElementById('crystalGo').disabled=false;
       document.getElementById('crystalGo').textContent='Играть снова';
       document.getElementById('crystalTake').disabled=true;
@@ -1286,4 +1285,4 @@ renderLive();
 renderLevels();
 </script>
 </body>
-                                           </html>
+                                            </html>
