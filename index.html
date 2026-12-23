@@ -657,12 +657,11 @@ function renderCases(){
   cases.forEach(c=>{
     let d=document.createElement('div');
     d.className='case';
-    const nftLocked=c.nft&&S.nftOpened>=1;
+    const nftLocked=false; // NFT-кейсы доступны повторно
     const freeBlocked=c.free&&!freeReady()&&!c.nft;
     let btnText;
     let btnDisabled=false;
-    if(nftLocked){btnText='Открыт';btnDisabled=true;}
-    else if(freeBlocked){btnText=freeLeft();btnDisabled=true;}
+    if(freeBlocked){btnText=freeLeft();btnDisabled=true;}
     else if(c.free){btnText='Открыть · Бесплатно';}
     else{btnText='Открыть · '+c.p+' ⭐';}
     d.innerHTML='<div class="badge-play"><i></i>'+Math.floor(Math.random()*500+50)+' играют</div>'+
@@ -778,7 +777,7 @@ function openProfile(){tab('profile',null)}
 function openModal(c){
   if(spinning)return;
   if(c.free&&!freeReady()&&!c.nft){msg(freeLeft());return}
-  if(c.nft&&S.nftOpened>=1){msg('NFT-кейс уже открыт');return}
+  
   cur=c;
   document.getElementById('cn').textContent=c.n;
   document.getElementById('pr').innerHTML=c.free?'<svg><use href="#i-star"/></svg>Бесплатно':'<svg><use href="#i-star"/></svg>'+c.p+' ⭐';
@@ -814,7 +813,6 @@ function openCase(){
     if(S.stars<cur.p){msg('Мало ⭐');return}
     S.stars-=cur.p;save();addTurnover(cur.p);addWager(cur.p);r();
   }
-  if(cur.nft){S.nftOpened=(S.nftOpened||0)+1;save();}
   const item=pick(cur.i);
   const track=document.getElementById('rt');
   track.innerHTML='';
@@ -896,15 +894,15 @@ function showReveal(item){
   const friendsBtn=document.getElementById('revealFriendsBtn');
   const sellBtn=document.getElementById('revealSellBtn');
   if(nft){
-    friendsBtn.style.display='';
+    friendsBtn.style.display='none';
     sellBtn.style.display='none';
-    document.getElementById('revealDesc').textContent='Позови 10 друзей, и подарок можно забрать в Telegram.';
-    document.getElementById('revealCounter').textContent='Засчитано друзей: 0 из 10';
-    document.getElementById('revealNote').textContent='Скинь ссылку 10 друзьям. Подарок твой, как только каждый из них крутанет кейс.';
+    document.getElementById('revealDesc').textContent='Коллекционный NFT-предмет добавлен в твою коллекцию.';
+    document.getElementById('revealCounter').textContent='Можно открывать снова — без приглашений.';
+    document.getElementById('revealNote').textContent='Нажми «Готово», чтобы продолжить.';
   }else{
     friendsBtn.style.display='none';
     sellBtn.style.display='';
-    document.getElementById('revealDesc').textContent='Можно забрать в Telegram или продать в звёзды.';
+    document.getElementById('revealDesc').textContent='Предмет добавлен в коллекцию. Его можно обменять на условные игровые очки.';
     document.getElementById('revealCounter').textContent='';
     document.getElementById('revealNote').textContent='';
   }
@@ -1550,7 +1548,14 @@ const MODALS=`
 <div class="mn-bet"><input id="pkBet" type="number" value="10" min="1" max="500" inputmode="numeric"><button onclick="pkBetMul(.5)">½</button><button onclick="pkBetMul(2)">2×</button></div>
 <button class="mn-go" id="pkGo" onclick="pkDrop()">Бросить шарик</button><button class="close" onclick="pkClose()">Закрыть</button></div></div>`;
 
-const st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st);
+const st=document.createElement('style');st.textContent=CSS+`
+.cp-qty{display:flex;gap:7px;margin:10px 0 12px;justify-content:center}
+.cp-qty button{flex:1;max-width:62px;padding:10px 4px;border-radius:14px;border:1px solid var(--line);background:#102319;color:#cfeedd;font-weight:900}
+.cp-qty button.on{background:linear-gradient(180deg,#7a69ff,#563bd6);border-color:#9c8cff;color:#fff;box-shadow:0 4px 14px #6246d455}
+.batch-items{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;width:100%;max-height:42vh;overflow:auto;padding:6px}
+.batch-items>div{min-width:0;padding:8px 4px;border-radius:13px;background:rgba(255,255,255,.07);display:flex;flex-direction:column;align-items:center;gap:4px}
+.batch-items svg{width:48px;height:48px}.batch-items small{font-size:10px;text-align:center;overflow-wrap:anywhere}
+`;document.head.appendChild(st);
 document.body.insertAdjacentHTML('afterbegin',SYM);
 document.body.insertAdjacentHTML('beforeend',MODALS);
 const gr=document.querySelector('#pg-games .grid');
@@ -1563,14 +1568,13 @@ if(gr){
 }
 
 /* =================== КЕЙСЫ =================== */
-const STEP=88,IW=76,CP={c:null,spin:false};
+const STEP=88,IW=76,CP={c:null,spin:false,qty:1,remaining:0,results:[]};
 function caseState(c){
-  if(c.nft&&S.nftOpened>=1)return{t:'Уже открыт',dis:true};
   if(c.free&&!c.nft&&!freeReady())return{t:freeLeft(),dis:true};
   return{t:c.free?'Открыть бесплатно':'Открыть · '+c.p+' ⭐',dis:false};
 }
 function caseCard(c,list){
-  return '<div class="case" onclick="showCase('+c.id+')"><div class="img"><svg class="art"><use href="#'+c.e+'"/></svg>'+(c.tag?'<div class="chip tg">'+c.tag+'</div>':'')+'</div><div class="info"><div class="name">'+c.n+'</div><div class="cs-price'+(c.free?' free':'')+'">'+(c.free?'Бесплатно':STAR+c.p+'<small>≈ '+rub(c.p)+' ₽</small>')+'</div>'+(list?'<button class="open-btn" data-id="'+c.id+'"></button>':'')+'</div></div>';
+  return '<div class="case" onclick="showCase('+c.id+')"><div class="img"><svg class="art"><use href="#'+c.e+'"/></svg>'+(c.tag?'<div class="chip tg">'+c.tag+'</div>':'')+'</div><div class="info"><div class="name">'+c.n+'</div><div class="cs-price'+(c.free?' free':'')+'">'+(c.free?'Бесплатно':STAR+c.p+' очков')+'</div>'+(list?'<button class="open-btn" data-id="'+c.id+'"></button>':'')+'</div></div>';
 }
 g.renderCases=function(){
   const box=$('cg');if(!box)return;
@@ -1597,37 +1601,48 @@ function apply(tx){
 function idle(){const keys=[];for(let i=0;i<31;i++)keys.push(pick(CP.c.i));fill(keys);apply($('cpView').clientWidth/2-(13*STEP+IW/2))}
 function refresh(){
   const b=$('cpBtn');if(!b||!CP.c)return;
-  const c=CP.c,s=CP.spin?{t:'Открываем…',dis:true}:caseState(c);
-  b.textContent=s.t;b.disabled=s.dis;
-  const sub=$('cpSub'),bad=!c.free&&S.stars<c.p&&!CP.spin;
+  const c=CP.c,qty=c.free?1:Math.max(1,CP.qty||1),total=c.p*qty;
+  const insufficient=!c.free&&S.stars<total;
+  const s=CP.spin?{t:'Открываем…',dis:true}:insufficient?{t:'Не хватает очков',dis:true}:caseState(c);
+  b.textContent=c.free?s.t:'Открыть x'+qty+' · '+M(total)+' ⭐';b.disabled=s.dis;
+  const sub=$('cpSub'),bad=insufficient&&!CP.spin;
   sub.className='cp-sub'+(bad?' bad':'');
   const nc=c.i.filter(x=>isNftItem(x[0])).reduce((a,x)=>a+x[1],0)/c.i.reduce((a,x)=>a+x[1],0)*100;
-  sub.innerHTML=c.nft?'Один раз на аккаунт':(c.tag&&!c.free&&!bad)?'Шанс NFT: <b>'+nc.toFixed(1)+' %</b> · возврат ≈ <b>'+(c.i.reduce((a,x)=>a+ITEMS[x[0]].stars*x[1],0)/c.i.reduce((a,x)=>a+x[1],0)/c.p*100).toFixed(0)+' %</b>':c.free?'Бесплатный кейс — раз в сутки':bad?'Не хватает '+M(c.p-S.stars)+' ⭐':'Ваш баланс: <b>'+M(S.stars)+' ⭐</b>';
+  sub.innerHTML=c.nft?'Бесплатный NFT-кейс — открывай повторно':c.free?'Бесплатный кейс — раз в сутки':bad?'Не хватает '+M(c.p-S.stars)+' ⭐':'Баланс: <b>'+M(S.stars)+' ⭐</b>';
 }
 g.showCase=function(id){
   if(CP.spin){msg('Кейс открывается…');return}
-  const c=cases[id];CP.c=c;
+  const c=cases[id];CP.c=c;CP.qty=1;
   const tot=c.i.reduce((a,b)=>a+b[1],0);
   const list=c.i.map(([k,w])=>({k,p:ITEMS[k].stars,ch:w/tot*100})).sort((a,b)=>a.p-b.p||b.ch-a.ch);
   $('pg-case').innerHTML='<div class="cp-back" onclick="backToCases()">‹ Назад</div>'+
   '<div class="cp-card"><div class="cp-head"><svg class="cp-mini"><use href="#'+c.e+'"/></svg><div class="cp-title">'+c.n+'</div><div class="cp-pricetag">'+(c.free?'Бесплатно':STAR+c.p)+'</div></div>'+
   '<div class="cp-roul"><div class="cp-arr">▼</div><div class="cp-view" id="cpView"><div class="cp-track" id="cpTrack"></div><div class="cp-frame"></div></div><div class="cp-arr">▲</div></div>'+
+  (c.free?'':'<div class="cp-qty" id="cpQty">'+[1,2,3,4,5].map(n=>'<button class="'+(CP.qty===n?'on':'')+'" onclick="setCaseQty('+n+')">x'+n+'</button>').join('')+'</div>')+
   '<button class="cp-btn" id="cpBtn" onclick="openCase()"></button><div class="cp-sub" id="cpSub"></div></div>'+
-  '<h2>Что может выпасть</h2><div class="cp-grid">'+list.map(o=>'<div class="cp-gi" style="--rc:'+rc(o.k)+'"><svg><use href="#'+o.k+'"/></svg><div class="gn">'+(isCoin(o.k)?'Монета':ITEMS[o.k].name)+'</div><div class="gp">'+o.p+' ⭐</div><div class="gr">≈ '+rub(o.p)+' ₽</div>'+(isNftItem(o.k)?'<div class="tgn">Telegram NFT</div>':'')+'<div class="gc">'+(o.ch<1?o.ch.toFixed(2):o.ch.toFixed(1))+'%</div></div>').join('')+'</div>'+
+  '<h2>Что может выпасть</h2><div class="cp-grid">'+list.map(o=>'<div class="cp-gi" style="--rc:'+rc(o.k)+'"><svg><use href="#'+o.k+'"/></svg><div class="gn">'+(isCoin(o.k)?'Монета':ITEMS[o.k].name)+'</div><div class="gp">'+o.p+' ⭐</div>'+(isNftItem(o.k)?'<div class="tgn">Telegram NFT</div>':'')+'<div class="gc">'+(o.ch<1?o.ch.toFixed(2):o.ch.toFixed(1))+'%</div></div>').join('')+'</div>'+
   '<h2>Еще кейсы</h2><div class="cp-more">'+cases.filter(x=>x.id!==c.id).map(x=>caseCard(x,false)).join('')+'</div>';
   tab('case',document.querySelector('.nav button:nth-child(4)'));
   window.scrollTo(0,0);idle();refresh();
 };
 g.backToCases=function(){if(CP.spin){msg('Подождите, кейс открывается');return}tab('cases',document.querySelector('.nav button:nth-child(4)'))};
+g.setCaseQty=function(n){
+  if(CP.spin||!CP.c||CP.c.free)return;
+  CP.qty=Math.max(1,Math.min(5,Math.floor(+n)||1));
+  document.querySelectorAll('#cpQty button').forEach(b=>b.classList.toggle('on',b.textContent==='x'+CP.qty));
+  refresh();
+};
 g.openCase=function(){
   const c=CP.c;if(!c||CP.spin)return;
-  if(c.nft&&S.nftOpened>=1){msg('NFT-кейс уже открыт');return}
+  const qty=c.free?1:Math.max(1,Math.min(5,CP.qty||1));
   if(c.free&&!c.nft&&!freeReady()){msg(freeLeft());return}
-  if(!c.free){if(S.stars<c.p){msg('Недостаточно ⭐');return}S.stars=Math.round((S.stars-c.p)*100)/100;addTurnover(c.p);addWager(c.p)}
+  const total=c.p*qty;
+  if(!c.free){if(S.stars<total){msg('Недостаточно ⭐ для '+qty+' открытий');return}S.stars=Math.round((S.stars-total)*100)/100;addTurnover(total);addWager(total)}
   if(c.free&&!c.nft)S.lastFree=Date.now();
-  if(c.nft)S.nftOpened=(S.nftOpened||0)+1;
   save();r();
-  const item=pick(c.i);CP.spin=true;refresh();spinTo(item,()=>finish(item));
+  CP.remaining=qty;CP.results=[];CP.spin=true;refresh();
+  const next=()=>{const item=pick(CP.c.i);spinTo(item,()=>finish(item,next));};
+  next();
 };
 function spinTo(item,done){
   const N=60,W=47+Math.floor(Math.random()*4),keys=[];
@@ -1644,11 +1659,29 @@ function spinTo(item,done){
     setTimeout(done,900);
   })(t0);
 }
-function finish(item){
-  CP.spin=false;bump('casesCount');window.LX&&LX.drop(item,CP.c);
-  if(isCoin(item)){S.stars=Math.round((S.stars+ITEMS[item].stars)*100)/100;save();r();$('prizeCoin').innerHTML='<svg><use href="#'+item+'"/></svg>';$('prizeSum').textContent='+'+ITEMS[item].stars+' ⭐ на баланс';$('prizeModal').classList.add('on');burstEffect()}
-  else{S.inv.push(item);save();r();burstEffect();showReveal(item)}
-  refresh();
+function finish(item,next){
+  bump('casesCount');window.LX&&LX.drop(item,CP.c);CP.results.push(item);
+  if(isCoin(item))S.stars=Math.round((S.stars+ITEMS[item].stars)*100)/100;
+  else S.inv.push(item);
+  save();CP.remaining--;
+  if(CP.remaining>0){CP.spin=true;refresh();next();return;}
+  CP.spin=false;save();r();refresh();burstEffect();
+  if(CP.results.length===1){
+    const one=CP.results[0];
+    if(isCoin(one)){$('prizeCoin').innerHTML='<svg><use href="#'+one+'"/></svg>';$('prizeSum').textContent='+'+ITEMS[one].stars+' ⭐ на баланс';$('prizeModal').classList.add('on');}
+    else showReveal(one);
+  }else{
+    const results=CP.results.slice(),sum=results.reduce((a,k)=>a+(ITEMS[k]?.stars||0),0);
+    $('revealTitle').textContent='Результаты открытий';
+    $('revealItem').innerHTML='<div class="batch-items">'+results.map(k=>'<div><svg><use href="#'+k+'"/></svg><small>'+(ITEMS[k]?.name||k)+'</small></div>').join('')+'</div>';
+    $('revealName').textContent='Открыто кейсов: '+results.length;
+    $('revealPrice').textContent='Общая ценность: '+sum+' ⭐';
+    $('revealDesc').textContent='Все предметы добавлены в коллекцию или на баланс.';
+    $('revealCounter').textContent='';$('revealNote').textContent='';
+    $('revealFriendsBtn').style.display='none';$('revealSellBtn').style.display='none';
+    $('revealModal').classList.add('on');
+  }
+  CP.results=[];
 }
 g.closePrize=function(){$('prizeModal').classList.remove('on')};
 setInterval(()=>{
@@ -2274,5 +2307,88 @@ g.renderLive();g.renderTasks();moveInd();badge();
 })();
 
 </script>
+
+<style id="luxeviv-request-fixes">
+/* User-requested interface cleanup. Upgrade odds remain visible. */
+.cp-gi .gc,.case .chance,.case .odds,.case .probability,.case .percent{display:none!important}
+.pa-dep,.pa-wd,#depModal,#agreeModal,.deposit,.withdraw{display:none!important}
+#pg-profile .profile-actions,#pg-profile .wager-box,.bar>.btn{display:none!important}
+#roulModal .roul-card>p,#roulModal .roul-card .hint{display:none!important}
+.live-wrap{margin-bottom:14px}
+#pg-top{padding-bottom:18px}
+#topTable .top-row{min-height:54px}
+#topNote{line-height:1.5}
+.tk-tabs button{min-width:0}
+@media(max-width:360px){.tk-tabs{gap:5px}.tk-tabs button{font-size:10px;padding:10px 2px}}
+#pg-top h2{margin-top:16px}
+</style>
+<script id="luxeviv-request-fixes-js">
+(function(){
+  'use strict';
+  const $=id=>document.getElementById(id);
+  // Keep the app in a virtual-points-only demo mode.
+  const depositBtn=document.querySelector('.bar>.btn');if(depositBtn)depositBtn.remove();
+  const news=document.querySelector('#pg-home .home-card p');if(news)news.textContent='Демо-режим: коллекционные предметы, уровни и условные игровые очки. Реальные платежи и вывод не используются.';
+  const vipText=document.querySelector('.vip-card p');if(vipText)vipText.textContent='Демо-VIP: дополнительные игровые возможности за условные очки. Без платежей и автопродления.';
+  const vipBtn=$('vipBtn');if(vipBtn)vipBtn.textContent='Активировать за 4000 ⭐';
+  const balLabel=document.querySelector('#pg-profile .profile-bal-label');if(balLabel)balLabel.textContent='Игровые очки';
+  const wager=$('wagerBox');if(wager)wager.remove();
+  if(typeof window.openDeposit==='function')window.openDeposit=()=>{if(typeof window.msg==='function')window.msg('В демо-режиме используются только игровые очки.');};
+  if(typeof window.withdrawStars==='function')window.withdrawStars=()=>{if(typeof window.msg==='function')window.msg('Вывод отключён в демо-режиме.');};
+  // Ensure the daily free case remains once per day; the free NFT case is repeatable.
+  if(typeof S!=='undefined'){
+    S.nftOpened=0;S.nftFriends=0;
+    try{save()}catch(e){}
+  }
+  // Keep the live feed current without inventing players or wins.
+  if(typeof window.renderLive==='function')window.renderLive();
+  // Hide chance labels outside the upgrade feature (which intentionally keeps its odds).
+  document.querySelectorAll('.mn-stats div').forEach(el=>{
+    if(/шанс/i.test(el.textContent||''))el.remove();
+  });
+  // Roulette uses only the prototype's virtual points; the wheel result and selected colour stay in sync.
+  let demoAngle=0,demoBusy=false;
+  window.spinRoulette=function(){
+    if(demoBusy)return;
+    const wheel=$('roulWheel'),spin=$('roulSpin'),info=document.querySelector('#roulModal .roul-info'),betInput=$('roulBet');
+    if(!wheel||!spin||!betInput)return;
+    const choice=(typeof roulChoice!=='undefined'?roulChoice:null);
+    if(!choice){if(typeof window.msg==='function')window.msg('Выберите цвет');return;}
+    const bet=Number(betInput.value);
+    if(!Number.isFinite(bet)||bet<1||bet>1000){if(typeof window.msg==='function')window.msg('Ставка от 1 до 1000 ⭐');return;}
+    if(typeof S==='undefined'||S.stars<bet){if(typeof window.msg==='function')window.msg('Недостаточно очков');return;}
+    demoBusy=true;spin.disabled=true;spin.textContent='Крутится…';
+    S.stars=Math.round((S.stars-bet)*100)/100;
+    if(typeof addTurnover==='function')addTurnover(bet);
+    if(typeof addWager==='function')addWager(bet);
+    if(typeof save==='function')save();if(typeof r==='function')r();
+    if(window.LX)window.LX.bet('roul');
+    const sector=Math.floor(Math.random()*16),result=(sector%2===0?'black':'green');
+    const center=sector*22.5+11.25;
+    demoAngle+=720+((360-center-demoAngle%360+360)%360);
+    wheel.style.transform='rotate('+demoAngle+'deg)';
+    if(info)info.textContent='Рулетка вращается…';
+    setTimeout(()=>{
+      const won=result===choice;
+      if(won){
+        const payout=Math.min(1000,Math.round(bet*1.25*100)/100);
+        S.stars=Math.round((S.stars+payout)*100)/100;
+        if(typeof save==='function')save();if(typeof r==='function')r();
+        if(window.LX)window.LX.win(payout,'Рулетка');
+        if(info)info.textContent='Выпало: '+(result==='black'?'чёрное':'зелёное')+' · Выигрыш +'+payout+' ⭐';
+        if(typeof window.msg==='function')window.msg('Выигрыш: +'+payout+' ⭐');
+      }else{
+        if(info)info.textContent='Выпало: '+(result==='black'?'чёрное':'зелёное')+' · В этот раз не совпало';
+        if(typeof window.msg==='function')window.msg('Не совпало. Попробуйте ещё раз.');
+      }
+      spin.disabled=false;spin.textContent='Крутить';demoBusy=false;
+    },4100);
+  };
+  // Keep the leaderboard and LIVE view refreshed while visible.
+  if(typeof window.renderTop==='function')window.renderTop();
+  setInterval(()=>{if(!document.hidden){if(typeof window.renderLive==='function')window.renderLive();if($('pg-top')?.classList.contains('on')&&typeof window.renderTop==='function')window.renderTop();}},10000);
+})();
+</script>
+
 </body>
 </html>
