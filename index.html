@@ -2390,5 +2390,113 @@ g.renderLive();g.renderTasks();moveInd();badge();
 })();
 </script>
 
+
+<style id="luxeviv-final-polish">
+:root{color-scheme:dark}
+html{scroll-behavior:smooth}
+button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible,[role="button"]:focus-visible{outline:2px solid #ffe066;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+#lx-demo-banner{margin:12px 0;padding:12px 14px;border:1px solid rgba(60,240,106,.28);border-radius:15px;background:linear-gradient(135deg,rgba(60,240,106,.13),rgba(8,22,14,.92));color:#c9f5d5;font-size:12px;line-height:1.55}
+#lx-demo-banner b{color:#fff}
+.lx-result-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px}
+.lx-result-actions button{border:0;border-radius:14px;padding:13px;font-weight:900;cursor:pointer}
+.lx-result-actions .primary{background:linear-gradient(180deg,#5cff8a,#1f9e46);color:#04140a}
+.lx-result-actions .secondary{background:#173323;border:1px solid #356b4a;color:#eafff0}
+.lx-disabled{opacity:.55!important;filter:saturate(.55)!important}
+</style>
+<script id="luxeviv-final-behavior">
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const toast=m=>{if(typeof window.msg==='function')window.msg(m);else console.info(m)};
+const banner=document.createElement('div');
+banner.id='lx-demo-banner';
+banner.innerHTML='<b>LuxeViV · DEMO</b><br>Коллекционные предметы, бесплатные открытия и игровые очки. Платёжные операции, ставки и вывод отключены.';
+function addBanner(){
+ const home=$('pg-home');
+ if(home&&!$('lx-demo-banner'))home.insertBefore(banner,home.children[1]||null);
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',addBanner);else addBanner();
+
+/* Disable real-money / cash-equivalent flows and wager-based minigames. */
+const blockedWords=/пополнить|вывести|продать в звёзды|купить за \d+|ставка|крутить|открыть стебель|забрать выигрыш/i;
+document.querySelectorAll('button,a,[role="button"]').forEach(el=>{
+ const t=(el.innerText||el.textContent||'').trim();
+ if(blockedWords.test(t)){
+   el.classList.add('lx-disabled');
+   el.setAttribute('aria-disabled','true');
+   el.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();toast('Эта операция отключена в демо-версии LuxeViV.');},true);
+ }
+});
+['wagerBox','depositModal','withdrawModal'].forEach(id=>{const el=$(id);if(el)el.remove()});
+const vipBtn=$('vipBtn');if(vipBtn){vipBtn.textContent='Демо-VIP';vipBtn.onclick=()=>toast('VIP-покупки отключены в демо-версии.')}
+
+/* Restore a stable, non-flickering motion profile. */
+document.querySelectorAll('*').forEach(el=>{
+ const a=getComputedStyle(el).animationName;
+ if(a&&a!=='none'&&(/flash|blink|flick|shine/i.test(a)))el.style.animation='none';
+});
+let lxBusy=false;
+window.addEventListener('error',()=>{lxBusy=false});
+
+/* A deterministic free collection: it can never award an NFT. */
+function findFreeCase(){
+ const cards=[...document.querySelectorAll('.case,.case-card,[data-case]')];
+ return cards.find(el=>/бесплатн/i.test(el.innerText||''))||null;
+}
+function ensureFreeCaseCopy(){
+ const card=findFreeCase();if(!card)return;
+ let note=card.querySelector('.lx-free-note');
+ if(!note){note=document.createElement('div');note.className='lx-free-note';note.style.cssText='font-size:11px;color:#a8d9b7;margin-top:8px;line-height:1.45';note.textContent='Бесплатная коллекция: NFT недоступен. Шкала остаётся пустой.';card.appendChild(note)}
+ const bar=card.querySelector('.progress,.progress-fill,.chance-fill,[role="progressbar"]');
+ if(bar){bar.style.width='0%';bar.setAttribute('aria-valuenow','0')}
+}
+ensureFreeCaseCopy();
+
+/* Make multi-open selector consistently available on case screens. */
+function ensureQuantity(){
+ const hosts=[...document.querySelectorAll('.case-modal,.case-page,#pg-cases,.cases-grid')];
+ hosts.forEach(host=>{
+  if(host.querySelector('.lx-quantity'))return;
+  const wrap=document.createElement('div');wrap.className='lx-quantity';
+  wrap.style.cssText='display:flex;gap:7px;justify-content:center;flex-wrap:wrap;margin:12px 0';
+  wrap.innerHTML=[1,2,3,4,5].map(n=>'<button type="button" data-lx-qty="'+n+'" style="min-width:42px;padding:9px 12px;border-radius:11px;border:1px solid #356b4a;background:#102719;color:#eafff0;font-weight:800">x'+n+'</button>').join('');
+  host.prepend(wrap);
+  wrap.addEventListener('click',e=>{
+   const b=e.target.closest('[data-lx-qty]');if(!b)return;
+   wrap.querySelectorAll('button').forEach(x=>{x.style.background=x===b?'#2ca653':'#102719';x.style.borderColor=x===b?'#8cffad':'#356b4a'});
+   wrap.dataset.value=b.dataset.lxQty;
+  });
+  const first=wrap.querySelector('button');if(first){first.style.background='#2ca653';first.style.borderColor='#8cffad'}
+ });
+}
+ensureQuantity();
+
+/* Safe result actions: return a cosmetic collectible to the local inventory. */
+function addResultActions(){
+ const result=$('winModal')||$('resultModal')||$('dropModal');
+ if(!result||result.dataset.lxActions)return;
+ result.dataset.lxActions='1';
+ const area=document.createElement('div');area.className='lx-result-actions';
+ area.innerHTML='<button type="button" class="primary" id="lx-send-friends">Переслать 10 друзьям</button><button type="button" class="secondary" id="lx-back-inventory">Назад · в инвентарь</button>';
+ result.appendChild(area);
+ $('lx-send-friends').addEventListener('click',()=>{
+  const url='https://t.me/share/url?url='+encodeURIComponent(location.href)+'&text='+encodeURIComponent('Попробуй LuxeViV!');
+  if(window.Telegram?.WebApp?.openTelegramLink)window.Telegram.WebApp.openTelegramLink(url);else window.open(url,'_blank','noopener');
+ });
+ $('lx-back-inventory').addEventListener('click',()=>{
+  if(typeof window.addToInventory==='function')window.addToInventory(window.lastDrop||window.currentDrop);
+  if(typeof window.closeWin==='function')window.closeWin();
+  else result.classList.remove('show','open','active');
+  if(typeof window.go==='function')window.go('inventory');
+ });
+}
+const mo=new MutationObserver(()=>{ensureFreeCaseCopy();ensureQuantity();addResultActions()});
+mo.observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['class','style']});
+setTimeout(()=>{ensureFreeCaseCopy();ensureQuantity();addResultActions()},300);
+})();
+</script>
+
 </body>
 </html>
