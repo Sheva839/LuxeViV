@@ -2,6 +2,10 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
+<script>
+/* показывает ошибку на экране, чтобы её можно было прислать скриншотом */
+addEventListener('error',function(e){if(!e.message)return;var d=document.getElementById('errBox');if(!d){d=document.createElement('div');d.id='errBox';d.style.cssText='position:fixed;left:8px;right:8px;top:8px;z-index:999;background:#b00020;color:#fff;font:12px/1.4 monospace;padding:10px;border-radius:10px;word-break:break-word';d.onclick=function(){d.remove()};(document.body||document.documentElement).appendChild(d)}d.textContent='Ошибка: '+e.message+' (строка '+e.lineno+')'});
+</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#06120b">
 <title>LuxeViV</title>
@@ -571,7 +575,7 @@ const VIP_DURATION=45*24*60*60*1000;
 const WAGER_COEF=1.3;
 const WITHDRAW_DELAY=7*24*60*60*1000;
 try{let x=localStorage.getItem('luxeviv');if(x)S=Object.assign({lastFree:0,turnover:0,promos:[],nftOpened:0,nftFriends:0,vipUntil:0,tasksDone:[],wagerNeeded:0,wagerDone:0,agreed:false,lastWithdraw:0},JSON.parse(x));if(!S.inv)S.inv=[];if(!S.tasksDone)S.tasksDone=[]}catch(e){}
-const save=()=>localStorage.setItem('luxeviv',JSON.stringify(S));
+const save=()=>{try{localStorage.setItem('luxeviv',JSON.stringify(S))}catch(e){}};
 const isVip=()=>S.vipUntil&&S.vipUntil>Date.now();
 const r=()=>{
   document.getElementById('starBal').textContent=S.stars;
@@ -2812,8 +2816,12 @@ body:has(.mask.on){overflow:hidden}
 @keyframes mIn{from{opacity:0;transform:translateY(18px) scale(.97)}}
 .mask.on>.menu-panel{animation:sheetUp .34s cubic-bezier(.2,.9,.3,1)}
 
-.bar{position:sticky;top:0;z-index:20;margin:-14px -14px 12px;padding:12px 14px;background:rgba(9,28,18,.96);border-bottom:1px solid rgba(120,255,170,.12);flex-wrap:nowrap}
-.bar .btn{padding:9px 12px;font-size:12px}
+body>.bar{position:sticky;top:0;z-index:20;margin:-14px -14px 12px;padding:12px 14px;background:rgba(9,28,18,.96);border-bottom:1px solid rgba(120,255,170,.12);flex-wrap:nowrap}
+body>.bar .btn{padding:9px 12px;font-size:12px}
+.wager-box .bar{display:block;margin:8px 0 0}
+.bam-top .tbtn svg{width:18px;height:18px;fill:currentColor}
+.roul-card,.crystal-card{width:100%;max-width:396px;max-height:93vh;overflow-y:auto}
+.roul-card .close,.crystal-card .close{margin-top:10px;width:100%;padding:12px;border-radius:15px;border:1px solid var(--line);background:linear-gradient(180deg,#1e3a2a,#12261b);color:#d7ffe2;font-weight:800;cursor:pointer}
 
 .grid{gap:12px}
 .case[hidden]{display:none}
